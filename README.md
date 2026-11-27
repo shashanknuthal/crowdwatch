@@ -17,7 +17,7 @@
 Python 3.10 or newer is recommended. The live demo dashboard uses only Python’s standard library.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/crowdwatch.git
+git clone https://github.com/shashanknuthal/crowdwatch.git
 cd crowdwatch
 python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\activate
@@ -48,9 +48,7 @@ The home screen uses a deterministic, browser-side scenario stream so the dashbo
 crowdwatch/
 ├── app.py
 ├── crowdwatch/
-│   ├── __init__.py
-│   ├── analysis.py
-│   └── routes.py
+│   └── analysis.py
 ├── static/
 │   ├── app.js
 │   └── styles.css
@@ -64,17 +62,6 @@ crowdwatch/
 
 The `analyze_video` function is the replaceable detector boundary. A next iteration could add a licensed, locally installed modern detector, object tracking, calibrated camera-zone geometry, optical-flow anomaly features, and a persistent incident store. A real deployment would also need site-specific validation, privacy controls, access management, audit trails, and human-reviewed alert thresholds.
 
-## GitHub publishing
+## Repository
 
-Create an empty repository named `crowdwatch`, then:
-
-```bash
-git init
-git add .
-git commit -m "Build CrowdWatch local crowd monitoring demo"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/crowdwatch.git
-git push -u origin main
-```
-
-Add a dashboard screenshot to `docs/` after launching the app if you want a visual preview at the top of the GitHub README.
+Source code and setup instructions are published at [github.com/shashanknuthal/crowdwatch](https://github.com/shashanknuthal/crowdwatch). Add a dashboard screenshot to `docs/` after launching the app if you want a visual preview at the top of this README.
