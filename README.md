@@ -4,6 +4,13 @@
 
 > **Operational limitations:** CrowdWatch is not a certified safety system. The included OpenCV HOG detector is a classical baseline and can miss people or produce false detections. Never use its output as the sole basis for real-world safety decisions.
 
+## Interface previews
+
+Source-based illustrations, not captured screenshots or measured outputs.
+
+![Video analysis setup](docs/interface-preview-1.svg)
+
+
 ## Dashboard preview
 
 [![CrowdWatch dashboard interface reconstruction](docs/dashboard-preview.svg)](https://shashanknuthal.github.io/Shashanknuthal/crowdwatch/)
