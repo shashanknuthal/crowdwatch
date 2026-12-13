@@ -2,7 +2,7 @@
 
 **A local-first crowd safety monitoring demo.** CrowdWatch turns a video into an interpretable people-count trend and a simple crowd pressure indicator, then presents the result in a clean monitoring dashboard. It runs on your machine; no API keys, cloud accounts, or camera hardware are needed.
 
-> **Prototype notice:** This is an educational portfolio project, not a certified safety system. The included OpenCV HOG detector is a classical baseline and can miss people or produce false detections. Never use its output as the sole basis for real-world safety decisions.
+> **Operational limitations:** CrowdWatch is not a certified safety system. The included OpenCV HOG detector is a classical baseline and can miss people or produce false detections. Never use its output as the sole basis for real-world safety decisions.
 
 ## What’s included
 
@@ -58,7 +58,7 @@ crowdwatch/
 └── README.md
 ```
 
-## Extending the prototype
+## Development roadmap
 
 The `analyze_video` function is the replaceable detector boundary. A next iteration could add a licensed, locally installed modern detector, object tracking, calibrated camera-zone geometry, optical-flow anomaly features, and a persistent incident store. A real deployment would also need site-specific validation, privacy controls, access management, audit trails, and human-reviewed alert thresholds.
 
