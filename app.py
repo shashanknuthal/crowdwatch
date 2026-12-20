@@ -4,10 +4,14 @@ from email.parser import BytesParser
 from email.policy import default
 from pathlib import Path
 import json
+import os
+from threading import BoundedSemaphore
 import tempfile
 from crowdwatch.analysis import analyze_video
 
 ROOT = Path(__file__).resolve().parent
+MAX_UPLOAD = 10 * 1024 * 1024
+UPLOAD_SLOT = BoundedSemaphore(1)
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -31,9 +35,25 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/api/analyze":
             return self.send_json(404, {"error": "Not found"})
-        size = int(self.headers.get("Content-Length", "0"))
-        if size > 200 * 1024 * 1024:
-            return self.send_json(413, {"error": "Video exceeds the 200 MB limit."})
+        if not UPLOAD_SLOT.acquire(blocking=False):
+            return self.send_json(503, {"error": "Analyzer busy; retry later."})
+        try:
+            return self.handle_upload()
+        finally:
+            UPLOAD_SLOT.release()
+
+    def handle_upload(self):
+        self.connection.settimeout(15)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return self.send_json(400, {"error": "Invalid Content-Length."})
+        if size <= 0:
+            return self.send_json(400, {"error": "Missing upload body."})
+        if size > MAX_UPLOAD:
+            return self.send_json(413, {"error": "Upload exceeds the 10 MB request limit."})
+        if self.headers.get_content_type() != "multipart/form-data":
+            return self.send_json(415, {"error": "Expected multipart/form-data."})
         message = BytesParser(policy=default).parsebytes(
             b"MIME-Version: 1.0\r\nContent-Type: " + self.headers.get("Content-Type", "").encode() + b"\r\n\r\n" + self.rfile.read(size))
         file_part = next((p for p in message.iter_parts() if p.get_param("name", header="content-disposition") == "video" and p.get_filename()), None)
@@ -66,5 +86,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
 if __name__ == "__main__":
-    print("CrowdWatch is running at http://127.0.0.1:5000")
-    ThreadingHTTPServer(("127.0.0.1", 5000), Handler).serve_forever()
+    host = os.environ.get("HOST", "0.0.0.0" if "PORT" in os.environ else "127.0.0.1")
+    port = int(os.environ.get("PORT", "5000"))
+    print(f"CrowdWatch is running at http://{host}:{port}")
+    ThreadingHTTPServer((host, port), Handler).serve_forever()
